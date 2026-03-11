@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Volleyball Rotation Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:#070c18;color:#e8edf8;font-family:'Oswald','Arial Narrow',sans-serif}
+::-webkit-scrollbar{width:5px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:10px}
+
+/* HEADER */
+header{background:linear-gradient(135deg,#0c1629,#111d3a);border-bottom:3px solid #f0c040;padding:16px 28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#f0c040,#d97706);display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 0 22px rgba(240,192,64,0.45);flex-shrink:0}
+.hdr-title{font-size:26px;font-weight:700;letter-spacing:4px;color:#f0c040;text-transform:uppercase}
+.hdr-sub{font-size:10px;color:rgba(232,237,248,0.4);letter-spacing:3px;text-transform:uppercase;margin-top:1px}
+
+/* TABS */
+.container{max-width:1140px;margin:0 auto;padding:22px 18px}
+.tabs{display:flex;gap:2px;margin-bottom:22px;border-bottom:2px solid rgba(255,255,255,0.06);flex-wrap:wrap}
+.tab-btn{padding:9px 20px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;background:transparent;color:rgba(232,237,248,0.45);border:none;cursor:pointer;border-radius:4px 4px 0 0;transition:all 0.15s;font-family:inherit}
+.tab-btn.active{background:#f0c040;color:#070c18}
+.tab-btn:disabled{color:rgba(232,237,248,0.18);cursor:not-allowed}
+.tab-btn:not(:disabled):not(.active):hover{color:rgba(232,237,248,0.8)}
+
+/* LAYOUT */
+.card{background:linear-gradient(135deg,rgba(255,255,255,0.04),rgba(255,255,255,0.015));border:1px solid rgba(255,255,255,0.07);border-radius:12px;padding:18px}
+.card-title{font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#f0c040;margin-bottom:14px}
+.g2{display:grid;grid-template-columns:1fr 1.3fr;gap:22px}
+.g2e{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.mb{margin-bottom:18px}
+
+/* FORM */
+.fl{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:rgba(232,237,248,0.4);margin-bottom:5px;display:block}
+input[type=text]{width:100%;background:rgba(255,255,255,0.05);border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:9px 13px;color:#e8edf8;font-size:14px;font-family:inherit;outline:none;transition:border-color 0.2s;margin-bottom:14px}
+input[type=text]:focus{border-color:rgba(240,192,64,0.5)}
+input[type=text]::placeholder{color:rgba(232,237,248,0.22)}
+select{width:100%;background:#0d1830;border:1.5px solid rgba(255,255,255,0.1);border-radius:8px;padding:7px 11px;color:#e8edf8;font-size:12px;font-family:inherit;outline:none;cursor:pointer}
+select:focus{border-color:rgba(240,192,64,0.45)}
+select option{background:#0d1830}
+.tr{display:flex;gap:7px;margin-bottom:14px}
+.tb{flex:1;padding:8px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.32);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:1px;transition:all 0.15s}
+.tb.yes.on{border-color:#4ade80;background:rgba(74,222,128,0.13);color:#4ade80}
+.tb.no.on{border-color:#f87171;background:rgba(248,113,113,0.13);color:#f87171}
+.skr{display:flex;gap:5px;margin-bottom:14px}
+.skb{flex:1;height:34px;border-radius:6px;border:1.5px solid rgba(255,255,255,0.1);background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.25);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;transition:all 0.15s}
+.skb.on{border-color:#f0c040;background:rgba(240,192,64,0.17);color:#f0c040}
+.btnp{background:linear-gradient(135deg,#f0c040,#d97706);color:#070c18;border:none;border-radius:8px;padding:10px 22px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:opacity 0.15s}
+.btnp:hover{opacity:0.88}
+.btns{background:rgba(255,255,255,0.05);color:rgba(232,237,248,0.55);border:1px solid rgba(255,255,255,0.1);border-radius:8px;padding:8px 14px;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit;transition:opacity 0.15s}
+.btns:hover{opacity:0.88}
+.btnd{background:rgba(255,255,255,0.04);color:#f87171;border:1px solid rgba(248,113,113,0.22);border-radius:6px;padding:5px 9px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit}
+.btnd:hover{opacity:0.8}
+.fr{display:flex;gap:7px;margin-top:4px}
+.fr .btnp{flex:1}
+.notice{margin-top:11px;padding:9px 11px;background:rgba(240,192,64,0.07);border:1px solid rgba(240,192,64,0.17);border-radius:8px;font-size:10px;color:rgba(240,192,64,0.72);letter-spacing:1px}
+
+/* ROSTER */
+.roster-list{max-height:430px;overflow-y:auto;padding-right:3px}
+.pr{display:flex;align-items:center;gap:11px;padding:11px 13px;background:rgba(255,255,255,0.025);border:1px solid rgba(255,255,255,0.05);border-radius:9px;margin-bottom:6px;transition:all 0.2s}
+.pr.editing{background:rgba(240,192,64,0.07);border-color:rgba(240,192,64,0.28)}
+.jersey{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.5);flex-shrink:0}
+.pi{flex:1;min-width:0}
+.pnl{font-weight:700;font-size:13px;letter-spacing:1px;display:flex;align-items:center;gap:7px;overflow:hidden}
+.pn{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdg{font-size:8px;padding:2px 5px;border-radius:4px;letter-spacing:1px;flex-shrink:0}
+.bdg-s{background:rgba(240,192,64,0.17);color:#f0c040}
+.bdg-b{background:rgba(96,165,250,0.17);color:#60a5fa}
+.psk{display:flex;gap:8px;margin-top:4px;align-items:center;flex-wrap:wrap}
+.st{font-size:9px;letter-spacing:1px}
+.sty{color:#4ade80}.stn{color:#f87171}.stl{color:rgba(232,237,248,0.32)}
+.dots{display:inline-flex;gap:3px;vertical-align:middle}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%}
+.pa{display:flex;gap:4px}
+.bte{background:rgba(255,255,255,0.05);color:rgba(232,237,248,0.55);border:1px solid rgba(255,255,255,0.09);border-radius:6px;padding:4px 8px;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;cursor:pointer;font-family:inherit}
+.bte:hover{opacity:0.8}
+
+/* SUB PANEL */
+.sub-panel{background:rgba(255,255,255,0.022);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:15px;margin-bottom:18px}
+.spt{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(232,237,248,0.45);margin-bottom:11px}
+.smr{display:flex;gap:7px;flex-wrap:wrap}
+.smb{padding:7px 13px;border-radius:8px;border:1.5px solid rgba(255,255,255,0.09);background:rgba(255,255,255,0.03);color:rgba(255,255,255,0.37);font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;letter-spacing:1px;transition:all 0.15s}
+.smb.on{border-color:#f0c040;background:rgba(240,192,64,0.14);color:#f0c040}
+.smb:hover{opacity:0.85}
+.sps{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:13px}
+.sps .fl{font-size:9px}
+.sub-info{font-size:9px;color:rgba(232,237,248,0.28);letter-spacing:0.5px;display:block;margin-top:3px}
+
+/* COURT */
+.cw{position:relative;background:linear-gradient(180deg,#14532d,#166534,#14532d);border:3px solid rgba(255,255,255,0.42);border-radius:10px;padding:10px;aspect-ratio:3/2}
+.cnet{position:absolute;left:10px;right:10px;top:50%;height:3px;background:rgba(255,255,255,0.62);transform:translateY(-50%);z-index:2}
+.clines{position:absolute;inset:10px;border:2px solid rgba(255,255,255,0.28);border-radius:2px;pointer-events:none;z-index:1}
+.cgrid{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-rows:1fr 1fr;height:100%;gap:6px;position:relative;z-index:3}
+.cc{display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;padding:4px;gap:2px;transition:all 0.2s}
+.cc.front{background:rgba(240,192,64,0.2);border:1.5px solid rgba(240,192,64,0.58)}
+.cc.back{background:rgba(96,165,250,0.16);border:1.5px solid rgba(96,165,250,0.42)}
+.cc.empty{background:rgba(255,255,255,0.03);border:1.5px dashed rgba(255,255,255,0.12)}
+.cc.subactive{box-shadow:0 0 0 2px #4ade80 inset}
+.cav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,0.5)}
+.cav-f{background:linear-gradient(135deg,#f0c040,#d97706)}
+.cav-b{background:linear-gradient(135deg,#60a5fa,#2563eb)}
+.cav-s{background:linear-gradient(135deg,#4ade80,#16a34a)}
+.cnam{font-size:8px;color:rgba(255,255,255,0.88);font-weight:700;text-align:center;max-width:60px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cpos{font-size:7px;color:rgba(255,255,255,0.42);letter-spacing:1px}
+.csubbdg{font-size:7px;color:#4ade80;font-weight:700;letter-spacing:1px}
+.clbl{position:absolute;left:0;right:0;text-align:center;font-size:7px;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;z-index:4}
+.clbl.top{top:2px}.clbl.bot{bottom:2px}
+.cleg{display:flex;gap:12px;margin-top:9px;justify-content:center;flex-wrap:wrap}
+.cl{font-size:9px;letter-spacing:1px}
+.clf{color:rgba(240,192,64,0.72)}.clb{color:rgba(96,165,250,0.72)}.cls{color:rgba(74,222,128,0.72)}
+
+/* COLOR KEY */
+.ck{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:13px;padding:10px 14px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.06);border-radius:8px}
+.cki{display:flex;align-items:center;gap:6px;font-size:10px;letter-spacing:1px}
+.ckd{width:11px;height:11px;border-radius:3px}
+.ckg{background:#4ade80}.cky{background:#fbbf24}.ckr{background:#f87171}
+
+/* ROTATION CARDS */
+.rcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:9px;margin-bottom:18px}
+.rc{padding:11px 5px 10px;border-radius:10px;text-align:center;font-family:inherit;cursor:pointer;transition:all 0.18s;position:relative;border:2px solid transparent}
+.rc:hover{transform:translateY(-2px)}
+.rc.cg{border-color:rgba(74,222,128,0.45);background:rgba(74,222,128,0.07)}
+.rc.cy{border-color:rgba(251,191,36,0.45);background:rgba(251,191,36,0.07)}
+.rc.cr{border-color:rgba(248,113,113,0.45);background:rgba(248,113,113,0.07)}
+.rc.sel{border-color:#f0c040 !important;background:rgba(240,192,64,0.12) !important;box-shadow:0 0 14px rgba(240,192,64,0.18)}
+.rnl{font-size:9px;color:rgba(232,237,248,0.32);letter-spacing:2px;margin-bottom:2px}
+.rn{font-size:19px;font-weight:800;line-height:1;margin-bottom:1px}
+.rc.cg .rn{color:#4ade80}.rc.cy .rn{color:#fbbf24}.rc.cr .rn{color:#f87171}.rc.sel .rn{color:#f0c040 !important}
+.rbtag{position:absolute;top:3px;left:3px;font-size:7px;color:#f0c040;font-weight:700;letter-spacing:0.5px}
+.rstag{position:absolute;top:3px;right:3px;font-size:7px;color:#4ade80;font-weight:700;letter-spacing:0.5px}
+.rsbar{margin:7px 0 4px;height:4px;background:rgba(255,255,255,0.07);border-radius:3px}
+.rsfill{height:100%;border-radius:3px;transition:width 0.3s}
+.rsv{font-size:10px;font-weight:700;color:rgba(232,237,248,0.48)}
+.rc.sel .rsv{color:#f0c040}
+.rmavs{margin-top:6px;display:flex;gap:2px;justify-content:center}
+.rmav{width:17px;height:17px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:6px;font-weight:800;color:#070c18}
+.rblk{font-size:7px;color:rgba(232,237,248,0.27);margin-top:3px}
+
+/* POSITION BREAKDOWN */
+.pbr{display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:8px;margin-bottom:4px}
+.pbr.fr{background:rgba(240,192,64,0.05);border:1px solid rgba(240,192,64,0.11)}
+.pbr.bk{background:rgba(96,165,250,0.05);border:1px solid rgba(96,165,250,0.11)}
+.pb{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;flex-shrink:0}
+.pb.f{background:rgba(240,192,64,0.17);color:#f0c040}
+.pb.b{background:rgba(96,165,250,0.17);color:#60a5fa}
+.ppn{font-size:12px;font-weight:700;letter-spacing:0.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ppd{font-size:9px;color:rgba(232,237,248,0.32);letter-spacing:1px}
+.ppr{display:flex;gap:5px;align-items:center;flex-shrink:0}
+.pby{font-size:8px;color:#4ade80;font-weight:700}
+.pbn{font-size:8px;color:#f87171;font-weight:700}
+.psd{display:flex;flex-direction:column;gap:2px;align-items:flex-end}
+.psl{display:flex;gap:3px;align-items:center}
+.psll{font-size:7px;color:rgba(232,237,248,0.28);letter-spacing:1px}
+.subind{font-size:8px;color:#4ade80;font-weight:700;margin-left:4px;background:rgba(74,222,128,0.12);padding:1px 4px;border-radius:3px}
+
+/* SUMMARY */
+.sumbar{padding:13px 15px;background:rgba(255,255,255,0.022);border:1px solid rgba(255,255,255,0.055);border-radius:10px;display:flex;gap:20px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.suml{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:rgba(232,237,248,0.32);margin-bottom:3px}
+.sumv{font-size:15px;font-weight:700}
+
+/* ROT DETAIL */
+.rdetail{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.rnav{display:flex;gap:5px;align-items:center}
+.rnavlbl{font-size:10px;color:rgba(232,237,248,0.28);min-width:28px;text-align:center}
+
+/* MANUAL COURT */
+.mc{background:linear-gradient(180deg,#14532d,#166534,#14532d);border:3px solid rgba(255,255,255,0.4);border-radius:10px;padding:14px;margin-bottom:18px}
+.mcnet{height:3px;background:rgba(255,255,255,0.45);margin:10px 0}
+.mcg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.mslot{display:flex;flex-direction:column;align-items:center;gap:5px;padding:10px 7px;border-radius:9px}
+.mslot.f{background:rgba(240,192,64,0.1);border:1.5px solid rgba(240,192,64,0.32)}
+.mslot.bk{background:rgba(96,165,250,0.09);border:1.5px solid rgba(96,165,250,0.28)}
+.mslbl{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.mslot.f .mslbl{color:#f0c040}
+.mslot.bk .mslbl{color:#60a5fa}
+.msdesc{font-size:8px;color:rgba(232,237,248,0.35);letter-spacing:1px;text-align:center}
+.mclbl{text-align:center;font-size:8px;color:rgba(255,255,255,0.3);letter-spacing:2px;text-transform:uppercase;margin:5px 0}
+.mav{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;margin:2px 0}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.fin{animation:fadeIn 0.25s ease forwards}
+
+@media(max-width:780px){
+  .g2,.g2e,.rdetail{grid-template-columns:1fr}
+  .rcgrid{grid-template-columns:repeat(3,1fr)}
+  .mcg{grid-template-columns:1fr 1fr}
+  .sps{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🏐</div>
+  <div>
+    <div class="hdr-title">Rotation Simulator</div>
+    <div class="hdr-sub">Volleyball Team Builder</div>
+  </div>
+</header>
+<div class="container">
+  <div class="tabs">
+    <button class="tab-btn active" id="tb-roster" onclick="switchTab('roster')">👥 Roster (<span id="rcnt">0</span>)</button>
+    <button class="tab-btn" id="tb-auto" onclick="switchTab('auto')" disabled>⚡ Auto Rotation</button>
+    <button class="tab-btn" id="tb-manual" onclick="switchTab('manual')">📋 Manual Setup</button>
+  </div>
+  <div id="tab-roster" class="fin"></div>
+  <div id="tab-auto" style="display:none"></div>
+  <div id="tab-manual" style="display:none"></div>
+</div>
+
+<script>
+// ══════════════════ CONSTANTS ══════════════════
+const POSITIONS=[
+  {id:0,label:'P1',name:'Back Right',row:'back',desc:'Serve / Setter Zone'},
+  {id:1,label:'P2',name:'Front Right',row:'front',desc:'Right Side Hitter'},
+  {id:2,label:'P3',name:'Front Middle',row:'front',desc:'Middle Blocker'},
+  {id:3,label:'P4',name:'Front Left',row:'front',desc:'Outside Hitter'},
+  {id:4,label:'P5',name:'Back Left',row:'back',desc:'Left Back'},
+  {id:5,label:'P6',name:'Back Middle',row:'back',desc:'Libero Zone'}
+];
+const CGRID=[[3,2,1],[4,5,0]];
+const JC=['#ef4444','#f97316','#10b981','#3b82f6','#a855f7','#ec4899','#14b8a6','#f59e0b','#6366f1','#84cc16','#e11d48','#0891b2','#7c3aed','#c026d3'];
+
+// ══════════════════ STATE ══════════════════
+let players=[];
+let editIdx=null;
+let fBlock=false,fSet=1,fRcv=1;
+let autoArr=null;
+let manArr=[null,null,null,null,null,null];
+let autoRot=0,manRot=0;
+let activeTab='roster';
+let subMode='none'; // none|right|left|both
+let rSubId=null,lSubId=null;
+
+// ══════════════════ HELPERS ══════════════════
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const jc=i=>JC[i%JC.length];
+const ini=n=>n.slice(0,2).toUpperCase();
+const playerById=id=>players.find(p=>p.id===id)||null;
+function dotH(val,col){
+  return `<span class="dots">${[1,2,3].map(i=>`<span class="dot" style="width:9px;height:9px;background:${i<=val?col:'rgba(255,255,255,0.11)'};border:1.5px solid ${i<=val?col:'rgba(255,255,255,0.16)'}"></span>`).join('')}</span>`;
+}
+
+// ══════════════════ SUB LOGIC (circuit model) ══════════════════
+// Players flow clockwise through a circuit of N positions:
+//   No subs  (N=6): BR→BM→BL→FL→FM→FR→(BR)
+//   1 R sub  (N=7): [R-bench]→BR→BM→BL→FL→FM→FR→[R-bench]
+//   1 L sub  (N=7): BR→BM→BL→[L-bench]→FL→FM→FR→(BR)
+//   2 subs   (N=8): [R-bench]→BR→BM→BL→[L-bench]→FL→FM→FR→[R-bench]
+// c2p maps each circuit index to a physical court position (0-5), -1 = bench off-court.
+// Physical positions: 0=BR(server), 1=FR, 2=FM, 3=FL, 4=BL, 5=BM
+
+function rSub(){return rSubId?playerById(rSubId):null;}
+function lSub(){return lSubId?playerById(lSubId):null;}
+
+function getCircuitInfo(arr){
+  if(!arr)return null;
+  const rs=rSub(),ls=lSub();
+  const hasR=(subMode==='right'||subMode==='both')&&rs;
+  const hasL=(subMode==='left'||subMode==='both')&&ls;
+  let circuit,N,c2p;
+  if(!hasR&&!hasL){
+    // N=6: BR BM BL FL FM FR
+    circuit=[arr[0],arr[5],arr[4],arr[3],arr[2],arr[1]];
+    N=6; c2p=[0,5,4,3,2,1];
+  }else if(hasR&&!hasL){
+    // N=7: [R-bench] BR BM BL FL FM FR
+    circuit=[rs,arr[0],arr[5],arr[4],arr[3],arr[2],arr[1]];
+    N=7; c2p=[-1,0,5,4,3,2,1];
+  }else if(!hasR&&hasL){
+    // N=7: BR BM BL [L-bench] FL FM FR
+    circuit=[arr[0],arr[5],arr[4],ls,arr[3],arr[2],arr[1]];
+    N=7; c2p=[0,5,4,-1,3,2,1];
+  }else{
+    // N=8: [R-bench] BR BM BL [L-bench] FL FM FR
+    circuit=[rs,arr[0],arr[5],arr[4],ls,arr[3],arr[2],arr[1]];
+    N=8; c2p=[-1,0,5,4,-1,3,2,1];
+  }
+  return{circuit,N,c2p};
+}
+
+// Returns array indexed by physical position (0-5): {p, isSub} or null
+function getLineup(arr,r){
+  const info=getCircuitInfo(arr);
+  if(!info)return Array(6).fill(null);
+  const{circuit,N,c2p}=info;
+  const subIds=new Set([rSubId,lSubId].filter(Boolean));
+  const lineup=Array(6).fill(null);
+  for(let ci=0;ci<N;ci++){
+    const phys=c2p[ci]; if(phys<0)continue;
+    const p=circuit[(ci-r+N)%N];
+    if(p)lineup[phys]={p,isSub:subIds.has(p.id)};
+  }
+  return lineup;
+}
+
+function totalRots(arr){
+  const info=getCircuitInfo(arr);
+  return info?info.N:6;
+}
+
+function rotScore(arr,r){
+  const lineup=getLineup(arr,r);
+  let s=0;
+  let blockersInFront=0, frontCount=0;
+  for(let pos=0;pos<6;pos++){
+    const e=lineup[pos]; if(!e)continue; const p=e.p;
+    if([1,2,3].includes(pos)){
+      frontCount++;
+      if(p.canBlock){s+=14;blockersInFront++;}  // blocking is crucial
+      s+=p.setSkill*2;                           // setting in front matters
+    } else {
+      s+=p.receiveSkill*4;                       // receive dominates back row
+      if(pos===0) s+=p.setSkill*3;              // server bonus
+    }
+  }
+  // Heavy penalty for exposing front row with no blocker — in real volleyball this is catastrophic
+  if(frontCount>0){
+    if(blockersInFront===0) s-=20;
+    else if(blockersInFront===1) s-=4;
+    else if(blockersInFront===3) s+=6;
+  }
+  return Math.round(s*10)/10;
+}
+
+function allScores(arr){
+  const N=totalRots(arr);
+  return Array.from({length:N},(_,r)=>rotScore(arr,r));
+}
+
+function scoreColor(sc,all){
+  const mx=Math.max(...all),mn=Math.min(...all);
+  if(mx===mn)return 'g';
+  const rng=mx-mn;
+  if(sc>=mn+rng*0.66)return 'g';
+  if(sc>=mn+rng*0.33)return 'y';
+  return 'r';
+}
+
+function scoreArrFull(arr){
+  // scoreArrFull is used for comparing SETS of players (not arrangements).
+  // Every arrangement of the same players gives the same total, so this is
+  // just a fast player-quality measure: rcv*6 + set*3 + canBlock*12 per player.
+  const N=totalRots(arr); let t=0;
+  for(let r=0;r<N;r++)t+=rotScore(arr,r);
+  return t;
+}
+
+// Arrangement-sensitive score: primarily maximise worst rotation,
+// secondarily maximise the total. Returns a single comparable number.
+function scoreArrangement(arr){
+  const N=totalRots(arr);
+  let mn=Infinity,tot=0;
+  for(let r=0;r<N;r++){const s=rotScore(arr,r);tot+=s;if(s<mn)mn=s;}
+  // Weight min heavily so we never sacrifice worst rotation for average gain
+  return mn*1000+tot;
+}
+
+// Try all permutations of exactly 6 players; optimise by scoreArrangement
+function bestPerm(six){
+  let bsc=-Infinity,bp=null;
+  function perm(arr,cur){
+    if(cur.length===6){
+      const candidate=cur.map(i=>six[i]);
+      const s=scoreArrangement(candidate);
+      if(s>bsc){bsc=s;bp=candidate.slice();}
+      return;
+    }
+    arr.forEach((v,i)=>perm(arr.filter((_,j)=>j!==i),[...cur,v]));
+  }
+  perm([0,1,2,3,4,5],[]);
+  return bp;
+}
+
+// Try all C(pool,6) subsets; for each find best arrangement via bestPerm
+function bestFrom(pool){
+  if(pool.length<6)return null;
+  let bsc=-Infinity,bp=null;
+  function combo(start,chosen){
+    if(chosen.length===6){
+      const arr=bestPerm(chosen);
+      if(arr){const s=scoreArrangement(arr);if(s>bsc){bsc=s;bp=arr;}}
+      return;
+    }
+    const rem=6-chosen.length;
+    for(let i=start;i<=pool.length-rem;i++)combo(i+1,[...chosen,pool[i]]);
+  }
+  combo(0,[]);
+  return bp;
+}
+
+// Main optimiser: picks best starters AND best sub(s) from entire player pool
+function getBestAll(allPlayers){
+  const needR=subMode==='right'||subMode==='both';
+  const needL=subMode==='left'||subMode==='both';
+
+  // Save current sub IDs so we can restore on failure
+  const prevR=rSubId,prevL=lSubId;
+
+  // No subs — just find best 6 from whole roster
+  if(!needR&&!needL){
+    rSubId=null;lSubId=null;
+    return bestFrom(allPlayers);
+  }
+
+  let bsc=-Infinity,bArr=null,bRId=null,bLId=null;
+  const N=allPlayers.length;
+
+  function tryCombo(rp,lp,starterPool){
+    rSubId=rp?rp.id:null;
+    lSubId=lp?lp.id:null;
+    const arr=bestFrom(starterPool);
+    if(!arr)return;
+    const s=scoreArrangement(arr);
+    if(s>bsc){bsc=s;bArr=arr;bRId=rSubId;bLId=lSubId;}
+  }
+
+  if(needR&&!needL){
+    for(let ri=0;ri<N;ri++){
+      tryCombo(allPlayers[ri],null,allPlayers.filter((_,i)=>i!==ri));
+    }
+  }else if(!needR&&needL){
+    for(let li=0;li<N;li++){
+      tryCombo(null,allPlayers[li],allPlayers.filter((_,i)=>i!==li));
+    }
+  }else{
+    for(let ri=0;ri<N;ri++)for(let li=0;li<N;li++){
+      if(ri===li)continue;
+      tryCombo(allPlayers[ri],allPlayers[li],allPlayers.filter((_,i)=>i!==ri&&i!==li));
+    }
+  }
+
+  if(bArr){rSubId=bRId;lSubId=bLId;return bArr;}
+  // Fallback
+  rSubId=prevR;lSubId=prevL;
+  return bestFrom(allPlayers);
+}
+
+// ══════════════════ FORM ══════════════════
+function setBlock(v){
+  fBlock=v;
+  $('tb-yes').classList.toggle('on',v===true);
+  $('tb-no').classList.toggle('on',v===false);
+}
+function setSkV(t,v){
+  if(t==='set'){fSet=v;$('skr-set').querySelectorAll('.skb').forEach((b,i)=>b.classList.toggle('on',i<v));}
+  else{fRcv=v;$('skr-rcv').querySelectorAll('.skb').forEach((b,i)=>b.classList.toggle('on',i<v));}
+}
+function resetForm(){
+  $('pname').value='';fBlock=false;fSet=1;fRcv=1;
+  setBlock(false);setSkV('set',1);setSkV('rcv',1);
+  $('ftitle').textContent='➕ Add Player';
+  $('fadd').textContent='Add to Roster';
+  $('fcancel').style.display='none';
+  editIdx=null;
+}
+function cancelEdit(){resetForm();renderRoster();}
+function handleAdd(){
+  const name=$('pname').value.trim(); if(!name)return;
+  const p={name,canBlock:fBlock,setSkill:fSet,receiveSkill:fRcv,id:Date.now()};
+  if(editIdx!==null){p.id=players[editIdx].id;players[editIdx]=p;}
+  else players.push(p);
+  resetForm();renderRoster();uiUpdate();
+}
+function handleEdit(i){
+  editIdx=i;const p=players[i];
+  $('pname').value=p.name;fBlock=p.canBlock;fSet=p.setSkill;fRcv=p.receiveSkill;
+  setBlock(p.canBlock);setSkV('set',p.setSkill);setSkV('rcv',p.receiveSkill);
+  $('ftitle').textContent='✏️ Edit Player';
+  $('fadd').textContent='Save Changes';
+  $('fcancel').style.display='inline-block';
+  renderRoster();
+}
+function handleDelete(i){
+  if(editIdx===i)cancelEdit();
+  players.splice(i,1);autoArr=null;
+  cleanManArr();renderRoster();uiUpdate();
+}
+function cleanManArr(){
+  for(let i=0;i<6;i++){
+    if(manArr[i]&&!players.find(p=>p.id===manArr[i].id))manArr[i]=null;
+  }
+}
+
+// ══════════════════ RENDER ROSTER TAB ══════════════════
+function renderRoster(){
+  const list=$('rl'),empty=$('rempty');
+  $('rcnt').textContent=players.length;
+  if(!players.length){if(empty)empty.style.display='block';if(list)list.innerHTML='';return;}
+  if(empty)empty.style.display='none';
+  if(!list)return;
+  list.innerHTML=players.map((p,i)=>`
+    <div class="pr${editIdx===i?' editing':''}">
+      <div class="jersey" style="background:${jc(i)}">${ini(p.name)}</div>
+      <div class="pi">
+        <div class="pnl"><span class="pn">${esc(p.name)}</span>${i<6?'<span class="bdg bdg-s">STARTER</span>':'<span class="bdg bdg-b">BENCH</span>'}</div>
+        <div class="psk">
+          <span class="st ${p.canBlock?'sty':'stn'}">${p.canBlock?'✓ BLOCKS':'✗ NO BLOCK'}</span>
+          <span class="st stl">SET</span>${dotH(p.setSkill,'#f0c040')}
+          <span class="st stl">RCV</span>${dotH(p.receiveSkill,'#60a5fa')}
+        </div>
+      </div>
+      <div class="pa">
+        <button class="bte" onclick="handleEdit(${i})">Edit</button>
+        <button class="btnd" onclick="handleDelete(${i})">✕</button>
+      </div>
+    </div>`).join('');
+}
+
+function uiUpdate(){
+  const ok=players.length>=6;
+  const ab=$('tb-auto');
+  if(ab)ab.disabled=!autoArr;
+  const ra=$('ra');if(ra)ra.style.display=ok?'block':'none';
+  const nt=$('notice');
+  if(!nt)return;
+  if(!ok){nt.textContent=`Need ${6-players.length} more player${6-players.length!==1?'s':''} to generate rotation`;nt.style.display='block';}
+  else nt.style.display='none';
+}
+
+function initRosterTab(){
+  $('tab-roster').innerHTML=`
+    <div class="g2 fin">
+      <div class="card">
+        <div class="card-title" id="ftitle">➕ Add Player</div>
+        <label class="fl">Player Name</label>
+        <input type="text" id="pname" placeholder="e.g. Alex Johnson" onkeydown="if(event.key==='Enter')handleAdd()"/>
+        <label class="fl">Can Block?</label>
+        <div class="tr">
+          <button class="tb yes" id="tb-yes" onclick="setBlock(true)">✓ Yes</button>
+          <button class="tb no on" id="tb-no" onclick="setBlock(false)">✗ No</button>
+        </div>
+        <label class="fl">Setting Skill</label>
+        <div class="skr" id="skr-set">
+          <button class="skb on" onclick="setSkV('set',1)">1</button>
+          <button class="skb" onclick="setSkV('set',2)">2</button>
+          <button class="skb" onclick="setSkV('set',3)">3</button>
+        </div>
+        <label class="fl">Receiving Skill</label>
+        <div class="skr" id="skr-rcv">
+          <button class="skb on" onclick="setSkV('rcv',1)">1</button>
+          <button class="skb" onclick="setSkV('rcv',2)">2</button>
+          <button class="skb" onclick="setSkV('rcv',3)">3</button>
+        </div>
+        <div class="fr">
+          <button class="btnp" id="fadd" onclick="handleAdd()">Add to Roster</button>
+          <button class="btns" id="fcancel" onclick="cancelEdit()" style="display:none">Cancel</button>
+        </div>
+        <div class="notice" id="notice" style="display:none"></div>
+      </div>
+      <div>
+        <div style="font-size:14px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#f0c040;margin-bottom:14px">Team Roster</div>
+        <div id="rempty" style="text-align:center;padding:44px 16px;color:rgba(232,237,248,0.18);font-size:12px;letter-spacing:1px;line-height:2.2">No players yet.<br/>Add at least 6 to build rotations.</div>
+        <div class="roster-list" id="rl"></div>
+        <div id="ra" style="display:none;margin-top:8px">
+          <button class="btnp" style="width:100%;padding:11px;font-size:13px;box-shadow:0 0 16px rgba(240,192,64,0.22)" onclick="suggestRotation()">⚡ Generate Best Auto Rotation</button>
+        </div>
+      </div>
+    </div>`;
+  renderRoster();uiUpdate();
+}
+
+// ══════════════════ SUB PANEL ══════════════════
+function subPanelH(tabId){
+  const sr=subMode==='right'||subMode==='both';
+  const sl=subMode==='left'||subMode==='both';
+  const isAuto=tabId==='auto';
+  const popts=(selId)=>`<option value="">— Select Player —</option>`+
+    players.map(p=>`<option value="${p.id}"${p.id===selId?' selected':''}>${esc(p.name)}</option>`).join('');
+
+  let subInfo='';
+  if(isAuto&&(sr||sl)){
+    const rp=sr&&rSub()?`<span style="color:#4ade80;font-weight:700">${esc(rSub().name)}</span>`:'<span style="color:rgba(255,255,255,0.3)">—</span>';
+    const lp=sl&&lSub()?`<span style="color:#4ade80;font-weight:700">${esc(lSub().name)}</span>`:'<span style="color:rgba(255,255,255,0.3)">—</span>';
+    subInfo=`<div style="margin-top:11px;padding:9px 12px;background:rgba(74,222,128,0.06);border:1px solid rgba(74,222,128,0.18);border-radius:8px;font-size:10px;letter-spacing:1px">
+      <span style="color:rgba(232,237,248,0.4);text-transform:uppercase">Auto-selected subs: </span>
+      ${sr?`Right → ${rp}&nbsp;&nbsp;`:''}${sl?`Left → ${lp}`:''}
+    </div>`;
+  }
+
+  return `<div class="sub-panel">
+    <div class="spt">🔄 Substitution Settings</div>
+    <div class="smr">
+      ${[['none','No Subs'],['right','1 Sub — Right'],['left','1 Sub — Left'],['both','2 Subs (Both)']].map(([v,l])=>
+        `<button class="smb${subMode===v?' on':''}" onclick="setSubMode('${v}','${tabId}')">${l}</button>`).join('')}
+    </div>
+    ${!isAuto&&(sr||sl)?`<div class="sps">
+      ${sr?`<div>
+        <label class="fl">Right Side Sub Player</label>
+        <span class="sub-info">Enters from right bench at back-right (serves), replacing P2. Cycles through all 6 positions.</span>
+        <select style="margin-top:6px" onchange="setSubPlayer('right',this.value,'${tabId}')">${popts(rSubId)}</select>
+      </div>`:''}
+      ${sl?`<div>
+        <label class="fl">Left Side Sub Player</label>
+        <span class="sub-info">Enters from left bench at front-left, replacing P5. Cycles through all 6 positions.</span>
+        <select style="margin-top:6px" onchange="setSubPlayer('left',this.value,'${tabId}')">${popts(lSubId)}</select>
+      </div>`:''}
+    </div>`:''}
+    ${isAuto?(sr||sl?subInfo:``):''}
+  </div>`;
+}
+
+function setSubMode(mode,tabId){
+  subMode=mode;
+  if(mode==='none'){rSubId=null;lSubId=null;}
+  if(mode==='right')lSubId=null;
+  if(mode==='left')rSubId=null;
+  autoRot=0; manRot=0;
+  if(tabId==='auto'){if(players.length>=6){autoArr=getBestAll(players);}renderAutoTab();}
+  else renderManualTab();
+}
+function setSubPlayer(side,id,tabId){
+  const n=id?parseInt(id):null;
+  if(side==='right')rSubId=n;else lSubId=n;
+  autoRot=0; manRot=0;
+  if(tabId==='auto'){if(players.length>=6){autoArr=getBestAll(players);}renderAutoTab();}
+  else renderManualTab();
+}
+
+// ══════════════════ ROTATION CARDS ══════════════════
+function rotCardsH(arr,activeR,tabId){
+  const sc=allScores(arr);
+  const mx=Math.max(...sc),mn=Math.min(...sc);
+  return sc.map((s,r)=>{
+    const pct=mx>mn?(s-mn)/(mx-mn):1;
+    const hue=Math.round(pct*120);
+    const cl=scoreColor(s,sc);
+    const isBest=s===mx;
+    const isAct=r===activeR;
+    const lineup=getLineup(arr,r);
+    const anySub=lineup.some(e=>e&&e.isSub);
+    const fps=[1,2,3].map(pos=>lineup[pos]).filter(Boolean);
+    return`<div class="rc c${cl}${isAct?' sel':''}" onclick="setAR(${r},'${tabId}')">
+      ${isBest&&!isAct?'<div class="rbtag">★</div>':''}
+      ${anySub?'<div class="rstag">SUB</div>':''}
+      <div class="rnl">ROT</div>
+      <div class="rn">${r+1}</div>
+      <div class="rsbar"><div class="rsfill" style="width:${pct*100}%;background:hsl(${hue},70%,52%)"></div></div>
+      <div class="rsv">${s} pts</div>
+      <div class="rmavs">${fps.slice(0,3).map(e=>`<div class="rmav" style="background:${e.isSub?'#4ade80':'#f0c040'}">${ini(e.p.name)}</div>`).join('')}</div>
+      <div class="rblk">${fps.filter(e=>e.p.canBlock).length}/3 blk</div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════ COLOR KEY ══════════════════
+function ckH(){
+  return `<div class="ck">
+    <div class="cki"><div class="ckd ckg"></div>Strong (top tier)</div>
+    <div class="cki"><div class="ckd cky"></div>Average (mid tier)</div>
+    <div class="cki"><div class="ckd ckr"></div>Weak (low tier)</div>
+    <div style="font-size:9px;color:rgba(232,237,248,0.28);letter-spacing:1px;margin-left:auto">Click any rotation card to inspect it</div>
+  </div>`;
+}
+
+// ══════════════════ COURT VIEW ══════════════════
+function courtH(arr,r){
+  const lineup=getLineup(arr,r);
+  const cells=CGRID.map((row,ri)=>row.map(pid=>{
+    const e=lineup[pid];const isFr=ri===0;
+    if(!e)return`<div class="cc empty"></div>`;
+    const{p,isSub}=e;
+    const avc=isSub?'cav-s':(isFr?'cav-f':'cav-b');
+    return`<div class="cc ${isFr?'front':'back'}${isSub?' subactive':''}">
+      <div class="cav ${avc}">${ini(p.name)}</div>
+      <div class="cnam">${esc(p.name)}</div>
+      <div class="cpos">${POSITIONS[pid].label}</div>
+      ${isSub?'<div class="csubbdg">SUB</div>':''}
+    </div>`;
+  }).join('')).join('');
+  const anySub=lineup.some(e=>e&&e.isSub);
+  return`<div class="cw">
+    <div class="cnet"></div><div class="clines"></div>
+    <div class="cgrid">${cells}</div>
+    <div class="clbl top">NET</div><div class="clbl bot">BACK</div>
+  </div>
+  <div class="cleg">
+    <span class="cl clf">■ Front Row</span>
+    <span class="cl clb">■ Back Row</span>
+    ${anySub?'<span class="cl cls">■ Sub Player</span>':''}
+  </div>`;
+}
+
+// ══════════════════ BREAKDOWN ══════════════════
+function breakdownH(arr,r){
+  const lineup=getLineup(arr,r);
+  return POSITIONS.map(pos=>{
+    const e=lineup[pos.id];
+    if(!e)return'';
+    const{p,isSub}=e;
+    const isFr=[1,2,3].includes(pos.id);
+    return`<div class="pbr ${isFr?'fr':'bk'}">
+      <div class="pb ${isFr?'f':'b'}">${pos.label}</div>
+      <div style="flex:1;min-width:0">
+        <div class="ppn">${esc(p.name)}${isSub?'<span class="subind">SUB</span>':''}</div>
+        <div class="ppd">${pos.desc}</div>
+      </div>
+      <div class="ppr">
+        ${isFr?`<span class="${p.canBlock?'pby':'pbn'}">${p.canBlock?'✓ BLK':'✗ BLK'}</span>`:''}
+        <div class="psd">
+          <div class="psl"><span class="psll">SET</span>${dotH(p.setSkill,'#f0c040')}</div>
+          <div class="psl"><span class="psll">RCV</span>${dotH(p.receiveSkill,'#60a5fa')}</div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════ SUMMARY BAR ══════════════════
+function sumBarH(arr){
+  const sc=allScores(arr);
+  const mx=Math.max(...sc),mn=Math.min(...sc);
+  const bi=sc.indexOf(mx),wi=sc.indexOf(mn);
+  return`<div><div class="suml">Best Rotation</div><div class="sumv" style="color:#4ade80">R${bi+1} — ${mx} pts</div></div>
+    <div><div class="suml">Weakest Rotation</div><div class="sumv" style="color:#f87171">R${wi+1} — ${mn} pts</div></div>
+    <div><div class="suml">Score Spread</div><div class="sumv" style="color:#e8edf8">${(mx-mn).toFixed(1)} pts</div></div>`;
+}
+
+// ══════════════════ ROTATION DETAIL SECTION ══════════════════
+function rotDetailH(arr,r,tabId){
+  const sc=rotScore(arr,r);
+  const N=totalRots(arr);
+  const lineup=getLineup(arr,r);
+  const anySub=lineup.some(e=>e&&e.isSub);
+  return`<div class="rdetail">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px">
+        <div>
+          <div style="font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#f0c040">Rotation ${r+1} / ${N}</div>
+          <div style="font-size:10px;color:rgba(232,237,248,0.37);margin-top:2px">
+            Score: <span style="color:#f0c040;font-weight:700">${sc} pts</span>
+            ${anySub?'<span style="margin-left:8px;color:#4ade80;font-size:9px">● SUB ACTIVE</span>':''}
+          </div>
+        </div>
+        <div class="rnav">
+          <button class="btns" style="padding:6px 12px;font-size:13px" onclick="setAR(${(r-1+N)%N},'${tabId}')">←</button>
+          <span class="rnavlbl">${r+1}/${N}</span>
+          <button class="btns" style="padding:6px 12px;font-size:13px" onclick="setAR(${(r+1)%N},'${tabId}')">→</button>
+        </div>
+      </div>
+      ${courtH(arr,r)}
+    </div>
+    <div class="card">
+      <div class="card-title">Position Breakdown</div>
+      ${breakdownH(arr,r)}
+    </div>
+  </div>`;
+}
+
+function setAR(r,tabId){
+  if(tabId==='auto'){autoRot=r;renderAutoTab();}
+  else{manRot=r;renderManualTab();}
+}
+
+// ══════════════════ AUTO TAB ══════════════════
+function suggestRotation(){
+  if(players.length<6)return;
+  autoArr=getBestAll(players);
+  autoRot=0;
+  $('tb-auto').disabled=false;
+  switchTab('auto');
+}
+
+function renderAutoTab(){
+  const el=$('tab-auto');
+  if(!autoArr){
+    el.innerHTML=`<div style="text-align:center;padding:60px;color:rgba(232,237,248,0.18);font-size:13px;letter-spacing:1px;line-height:2.5">No rotation generated yet.<br/>Go to the Roster tab, add at least 6 players,<br/>then click "Generate Best Auto Rotation".</div>`;
+    return;
+  }
+  el.innerHTML=`<div class="fin">
+    ${subPanelH('auto')}
+    ${ckH()}
+    <div class="card mb">
+      <div class="card-title">All 6 Rotations</div>
+      <div class="rcgrid">${rotCardsH(autoArr,autoRot,'auto')}</div>
+      <div class="sumbar">${sumBarH(autoArr)}</div>
+    </div>
+    ${rotDetailH(autoArr,autoRot,'auto')}
+  </div>`;
+}
+
+// ══════════════════ MANUAL TAB ══════════════════
+function renderManualTab(){
+  const el=$('tab-manual');
+  const filled=manArr.every(p=>p!==null);
+  el.innerHTML=`<div class="fin">
+    ${subPanelH('manual')}
+    <div class="card mb">
+      <div class="card-title">📋 Assign Players to Positions</div>
+      <p style="font-size:11px;color:rgba(232,237,248,0.35);letter-spacing:1px;margin-bottom:15px">Select which player starts at each position. Each player can only occupy one position. Positions update automatically.</p>
+      ${manualCourtH()}
+      ${players.length<6?`<div class="notice">Add at least 6 players to the roster first.</div>`:''}
+    </div>
+    ${filled?`
+      ${ckH()}
+      <div class="card mb">
+        <div class="card-title">All 6 Rotations</div>
+        <div class="rcgrid">${rotCardsH(manArr,manRot,'manual')}</div>
+        <div class="sumbar">${sumBarH(manArr)}</div>
+      </div>
+      ${rotDetailH(manArr,manRot,'manual')}
+    `:players.length>=6?`<div style="text-align:center;padding:28px;color:rgba(232,237,248,0.22);font-size:12px;letter-spacing:1px">Fill all 6 positions above to preview rotations.</div>`:''}
+  </div>`;
+}
+
+function manualCourtH(){
+  function opts(pi){
+    const sel=manArr[pi];
+    return`<option value="">— empty —</option>`+
+      players.map(p=>`<option value="${p.id}"${sel&&sel.id===p.id?' selected':''}>${esc(p.name)}</option>`).join('');
+  }
+  const rows=[[3,2,1],[4,5,0]];
+  return`<div class="mc">
+    <div class="mclbl">← NET →</div>
+    ${rows.map((row,ri)=>`
+      <div class="mcg">
+        ${row.map(pi=>{
+          const isFr=ri===0;const pos=POSITIONS[pi];const sel=manArr[pi];
+          const pidx=sel?players.findIndex(p=>p.id===sel.id):-1;
+          return`<div class="mslot ${isFr?'f':'bk'}">
+            <div class="mslbl">${pos.label}</div>
+            <div class="msdesc">${pos.desc}</div>
+            ${sel&&pidx>=0?`<div class="mav" style="background:${jc(pidx)}">${ini(sel.name)}</div>`:'<div style="height:36px;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.15);font-size:18px">+</div>'}
+            <select onchange="setManPos(${pi},this.value)" style="font-size:11px;padding:5px 8px;margin-top:2px">
+              ${opts(pi)}
+            </select>
+          </div>`;
+        }).join('')}
+      </div>
+      ${ri===0?`<div style="height:3px;background:rgba(255,255,255,0.38);margin:10px 0;border-radius:2px"></div>`:''}`
+    ).join('')}
+    <div class="mclbl">← BACK →</div>
+  </div>`;
+}
+
+function setManPos(pi,playerId){
+  if(!playerId){manArr[pi]=null;}
+  else{
+    const id=parseInt(playerId);
+    const p=players.find(pl=>pl.id===id);
+    for(let i=0;i<6;i++){if(i!==pi&&manArr[i]&&manArr[i].id===id)manArr[i]=null;}
+    manArr[pi]=p||null;
+  }
+  manRot=0;renderManualTab();
+}
+
+// ══════════════════ TAB SWITCHING ══════════════════
+function switchTab(tab){
+  activeTab=tab;
+  ['roster','auto','manual'].forEach(t=>{
+    $(`tab-${t}`).style.display=t===tab?'block':'none';
+    $(`tb-${t}`).classList.toggle('active',t===tab);
+  });
+  if(tab==='auto')renderAutoTab();
+  if(tab==='manual')renderManualTab();
+}
+
+// ══════════════════ INIT ══════════════════
+initRosterTab();
+switchTab('roster');
+</script>
+</body>
+</html>
